@@ -1,0 +1,29 @@
+--- a/rts/Apply.cmm	2026-09-13 14:55:33
++++ b/rts/Apply.cmm	2026-09-13 14:55:48
+@@ -109,6 +109,11 @@
+             IND,
+             IND_STATIC:
+         {
++            // Step (E2) of Note [Heap memory barriers] in SMP.h: the acquire
++            // on the indirectee does not order it after the relaxed load of
++            // the info pointer above, so the fence is what makes the
++            // indirectee written before (U2) visible here.
++            ACQUIRE_FENCE_ON(untaggedfun + OFFSET_StgHeader_info);
+             fun = %acquire StgInd_indirectee(fun);
+             goto again;
+         }
+--- a/utils/genapply/Main.hs	2026-09-13 14:55:33
++++ b/utils/genapply/Main.hs	2026-09-13 14:55:48
+@@ -1037,6 +1037,12 @@
+           -- N.B. annoyingly the %acquire syntax must place its result in a local register
+           -- as it is a Cmm prim call node.
+           text "P_ p;",
++          -- Step (E2) of Note [Heap memory barriers] in SMP.h. The acquire on
++          -- the indirectee does not order it after the relaxed load of the
++          -- info pointer above, so without this fence a concurrent observer
++          -- can pair a freshly published IND_STATIC header with the
++          -- indirectee's pre-publication value.
++          text "ACQUIRE_FENCE_ON(R1 + OFFSET_StgHeader_info);",
+           text "p = %acquire StgInd_indirectee(R1);",
+           text "R1 = p;",
+             -- An indirection node might contain a tagged pointer
