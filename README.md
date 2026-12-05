@@ -7,6 +7,17 @@ with the indirectee's pre-publication zero, and enter address 0.
 
 Affects `master` and 9.14.1. We hit it as a `SIGSEGV` about once a day in CI on aarch64-darwin.
 
+## Running it
+
+On any AArch64 machine (the test uses AArch64 inline assembly), with a C compiler:
+
+```
+make check
+```
+
+It runs the load pair five times as GHC generates it today and five times with the fence added,
+printing how many reads saw the published header with a zero indirectee.
+
 ## The rule
 
 `rts/include/stg/SMP.h`, `Note [Heap memory barriers]`, on entering an indirection:
@@ -78,10 +89,6 @@ produce from `x22 == 0`. The jump table sends types 27/28 to the unfenced follow
 the writer publishes it the way `lockCAF` does, and the reader performs the loads the generated
 apply code performs, recording the first read in which the header says published. `BAD` counts
 readers that saw the published header with a zero indirectee — the state that faults.
-
-```
-make check
-```
 
 On an M4 under macOS 26.3.1:
 

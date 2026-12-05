@@ -2,8 +2,7 @@ CFLAGS ?= -O2 -Wall
 litmus: litmus.c
 	$(CC) $(CFLAGS) -o $@ $< -lpthread
 
-# Both columns should print the same boundary_samples; only the unfenced one
-# should report BAD > 0.
+# Only the unfenced runs should report BAD > 0.
 .PHONY: check
 check: litmus
 	@echo "== as GHC generates today (no acquire fence) =="

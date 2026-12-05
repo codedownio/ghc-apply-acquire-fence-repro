@@ -3,8 +3,8 @@
 // Each slot is a fresh, write-once StgIndStatic-shaped object. The writer
 // publishes it the way lockCAF does; the reader spins on the pair of loads the
 // generated stg_ap_* code performs, and records the very first read in which
-// the header says "published". Seeing indirectee == 0 there is precisely the
-// state that faults the helper.
+// the header says "published". Seeing indirectee == 0 there is the state in
+// which stg_ap_* enters address 0.
 
 #include <pthread.h>
 #include <stdatomic.h>
